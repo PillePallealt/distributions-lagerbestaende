@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ submission.period.name }} bearbeiten{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Lagerstände für {{ submission.period.name }}</h1>
+  <p>Stichtag: {{ submission.period.quarter_end|date:"d.m.Y" }}<br>
+     Abgabe bis: <strong>{{ submission.period.due_date|date:"d.m.Y" }}</strong></p>
+  <form method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    {% for form in formset %}
+      <div class="item">
+        {{ form.id }}
+        {{ form.non_field_errors }}
+        <div class="item-grid">
+          <div>{{ form.product.label_tag }}{{ form.product }}{{ form.product.errors }}</div>
+          <div>{{ form.batch.label_tag }}{{ form.batch }}{{ form.batch.errors }}</div>
+          <div>{{ form.location.label_tag }}{{ form.location }}{{ form.location.errors }}</div>
+          <div>{{ form.quantity.label_tag }}{{ form.quantity }}{{ form.quantity.errors }}</div>
+          <div>{{ form.unit.label_tag }}{{ form.unit }}{{ form.unit.errors }}</div>
+        </div>
+        {% if form.instance.pk %}
+          <label>{{ form.DELETE }} Position löschen</label>
+        {% endif %}
+      </div>
+    {% endfor %}
+    {% if submission.status == "draft" %}
+      <button type="submit" name="action" value="save" class="secondary">Entwurf speichern</button>
+    {% endif %}
+    <button type="submit" name="action" value="submit">
+      {% if submission.status == "submitted" %}Korrektur verbindlich einreichen{% else %}Verbindlich einreichen{% endif %}
+    </button>
+  </form>
+</section>
+{% endblock %}

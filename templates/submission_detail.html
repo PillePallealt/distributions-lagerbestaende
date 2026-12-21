@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Meldung {{ submission.period.name }}{% endblock %}
+
+{% block content %}
+<section>
+  <h1>{{ submission.period.name }} – {{ submission.partner.company_name }}</h1>
+  <p>Status: <strong>{{ submission.get_status_display }}</strong><br>
+     Stichtag: {{ submission.period.quarter_end|date:"d.m.Y" }}<br>
+     Eingereicht am: {{ submission.submitted_at|date:"d.m.Y H:i"|default:"–" }}</p>
+  {% if submission.is_editable %}
+    <a class="button" href="{% url 'submission_edit' submission.pk %}">Bearbeiten</a>
+  {% endif %}
+  <a class="button secondary" href="{% url 'dashboard' %}">Zur Übersicht</a>
+</section>
+<section>
+  <h2>Positionen</h2>
+  {% if submission.items.all %}
+    <table>
+      <thead><tr><th>Produkt</th><th>Charge</th><th>Lagerort</th><th>Menge</th><th>Einheit</th></tr></thead>
+      <tbody>
+      {% for item in submission.items.all %}
+        <tr>
+          <td>{{ item.product.sku }} – {{ item.product.name }}</td>
+          <td>{{ item.batch|default:"–" }}</td>
+          <td>{{ item.location|default:"–" }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.unit }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Keine Positionen erfasst.</p>
+  {% endif %}
+</section>
+{% endblock %}

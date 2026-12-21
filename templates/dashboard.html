@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+  <h1>Lagerstandsmeldungen</h1>
+  <p>{{ profile.company_name }} · {{ profile.contact_name }}</p>
+</section>
+<section>
+  {% if period %}
+    <h2>Aktueller Meldezeitraum: {{ period.name }}</h2>
+    <p>Stichtag: {{ period.quarter_end|date:"d.m.Y" }}<br>
+       Abgabe bis: <strong>{{ period.due_date|date:"d.m.Y" }}</strong></p>
+    {% if submission %}
+      <p>Status: <strong>{{ submission.get_status_display }}</strong></p>
+      <a class="button" href="{% url 'submission_detail' submission.pk %}">Meldung ansehen</a>
+      {% if submission.is_editable %}
+        <a class="button secondary" href="{% url 'submission_edit' submission.pk %}">Meldung bearbeiten</a>
+      {% endif %}
+    {% else %}
+      <a class="button" href="{% url 'submission_create' period.pk %}">Lagerstände erfassen</a>
+    {% endif %}
+  {% else %}
+    <h2>Kein offener Meldezeitraum</h2>
+    <p class="muted">Aktuell können keine Lagerstände eingereicht werden. Die nächsten Quartalsdaten werden automatisch angelegt.</p>
+  {% endif %}
+</section>
+<section>
+  <h2>Meine bisherigen Meldungen</h2>
+  {% if submissions %}
+    <table>
+      <thead><tr><th>Quartal</th><th>Status</th><th>Eingereicht am</th><th></th></tr></thead>
+      <tbody>
+      {% for item in submissions %}
+        <tr>
+          <td>{{ item.period.name }}</td>
+          <td>{{ item.get_status_display }}</td>
+          <td>{{ item.submitted_at|date:"d.m.Y H:i"|default:"–" }}</td>
+          <td><a href="{% url 'submission_detail' item.pk %}">Details</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Noch keine Meldungen vorhanden.</p>
+  {% endif %}
+</section>
+{% endblock %}

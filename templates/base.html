@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cathejell-Lagerstände{% endblock %}</title>
+  <style>
+    :root { font-family: Arial, sans-serif; color: #1f2933; background: #f5f7fa; }
+    body { margin: 0; }
+    header { background: #123f35; color: white; padding: 1rem 2rem; }
+    header nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    header a { color: white; text-decoration: none; }
+    header form { margin-left: auto; }
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+    section, .card { background: white; padding: 1.5rem; margin-bottom: 1rem; border-radius: 8px; box-shadow: 0 1px 4px #d9e2ec; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: .65rem; border-bottom: 1px solid #d9e2ec; text-align: left; vertical-align: top; }
+    th { background: #eaf0f4; }
+    label { display: block; margin-top: .8rem; font-weight: bold; }
+    input, select { padding: .55rem; max-width: 100%; }
+    .form-control { width: 100%; box-sizing: border-box; }
+    button, .button { display: inline-block; padding: .65rem 1rem; margin: .5rem .5rem .5rem 0; border: 0; border-radius: 4px; background: #147d64; color: white; text-decoration: none; cursor: pointer; }
+    button.secondary, .button.secondary { background: #52606d; }
+    .messages { padding: 0; list-style: none; }
+    .messages li { padding: .8rem; margin-bottom: .5rem; background: #e3f8ef; }
+    .errorlist { color: #b42318; }
+    .item { border-bottom: 1px solid #d9e2ec; padding: 1rem 0; }
+    .item-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .5rem; }
+    .muted { color: #52606d; }
+    .logout { background: transparent; border: 1px solid white; margin: 0; }
+  </style>
+</head>
+<body>
+<header>
+  <nav>
+    <strong>Cathejell-Lagerstände</strong>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Meine Meldungen</a>
+      {% if user.is_staff %}
+        <a href="{% url 'staff_export' %}">CSV-Export</a>
+        <a href="{% url 'admin:index' %}">Administration</a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="logout" type="submit">Abmelden</button>
+      </form>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

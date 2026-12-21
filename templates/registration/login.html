@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Anmelden – Cathejell-Lagerstände{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Partner-Anmeldung</h1>
+  <p>Bitte melden Sie sich mit Ihrem persönlichen Zugang an. Eine Selbstregistrierung ist nicht möglich.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>
+      {{ form.username.label_tag }}
+      {{ form.username }}
+      {{ form.username.errors }}
+    </div>
+    <div>
+      {{ form.password.label_tag }}
+      {{ form.password }}
+      {{ form.password.errors }}
+    </div>
+    <button type="submit">Anmelden</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}CSV-Export – Cathejell-Lagerstände{% endblock %}
+
+{% block content %}
+<section>
+  <h1>CSV-Export für die Produktionsplanung</h1>
+  <form method="get">
+    <div>{{ form.period.label_tag }}{{ form.period }}{{ form.period.errors }}</div>
+    <div>{{ form.partner.label_tag }}{{ form.partner }}{{ form.partner.errors }}</div>
+    {{ form.non_field_errors }}
+    <button type="submit" class="secondary">Vorschau aktualisieren</button>
+    <button type="submit" name="export" value="csv">CSV herunterladen</button>
+  </form>
+</section>
+<section>
+  <h2>Vorschau eingereichter Positionen</h2>
+  <p class="muted">Maximal 200 Positionen; die CSV-Datei enthält alle zur Filterauswahl passenden Positionen.</p>
+  {% if items %}
+    <table>
+      <thead><tr><th>Partner</th><th>Quartal</th><th>Produkt</th><th>Charge</th><th>Lagerort</th><th>Menge</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.submission.partner.company_name }}</td>
+          <td>{{ item.submission.period.name }}</td>
+          <td>{{ item.product.sku }} – {{ item.product.name }}</td>
+          <td>{{ item.batch|default:"–" }}</td>
+          <td>{{ item.location|default:"–" }}</td>
+          <td>{{ item.quantity }} {{ item.unit }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Keine eingereichten Positionen für diese Auswahl.</p>
+  {% endif %}
+</section>
+{% endblock %}
